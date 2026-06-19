@@ -1,18 +1,17 @@
-from operator import itemgetter
+# Test data for saucedemo.com. All accounts share the same password.
+# See https://www.saucedemo.com/ for the list of accepted users.
+PASSWORD = "secret_sauce"
 
-# we can store test data in this module like users
 users = [
-    {"name": "invalid_user", "email": "invalidUser@test.com", "password": "qwert1235"},
-    {"name": "valid_user", "email": "validUser@yahoo.com", "password": "ValidPassword"},
-    {"name": "Staff2", "email": "staff@test.com", "password": "qwert1235"},
-    {"name": "Admin0", "email": "admin@test.com", "password": "qwert1234"},
-    {"name": "Admin1", "email": "admin@test.com", "password": "qwert1234"},
-    {"name": "Admin2", "email": "admin@test.com", "password": "qwert1234"},
+    {"name": "valid_user", "username": "standard_user", "password": PASSWORD},
+    {"name": "locked_out_user", "username": "locked_out_user", "password": PASSWORD},
+    {"name": "invalid_user", "username": "no_such_user", "password": "wrong_password"},
 ]
 
 
 def get_user(name):
     try:
         return next(user for user in users if user["name"] == name)
-    except:
+    except StopIteration:
         print("\n     User %s is not defined, enter a valid user.\n" % name)
+        return None
