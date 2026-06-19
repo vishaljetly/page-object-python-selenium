@@ -1,55 +1,38 @@
-from utils.locators import *
 from pages.base_page import BasePage
-from pages.home_page import HomePage
+from pages.inventory_page import InventoryPage
 from utils import users
+from utils.locators import LoginPageLocators
 
 
 class LoginPage(BasePage):
-    def __init__(self, driver):
+    def __init__(self, page):
         self.locator = LoginPageLocators
-        super(LoginPage, self).__init__(driver)  # Python2 version
+        super().__init__(page)
 
-    def enter_email(self, email):
-        field = self.wait_and_find(*self.locator.EMAIL)
-        try:
-            field.clear()
-        except Exception:
-            pass
-        field.send_keys(email)
+    def is_loaded(self):
+        return self.page.locator(self.locator.SUBMIT).is_visible()
+
+    def enter_username(self, username):
+        self.page.locator(self.locator.USERNAME).fill(username)
 
     def enter_password(self, password):
-        field = self.wait_and_find(*self.locator.PASSWORD)
-        try:
-            field.clear()
-        except Exception:
-            pass
-        field.send_keys(password)
+        self.page.locator(self.locator.PASSWORD).fill(password)
 
     def click_login_button(self):
-        self.wait_and_find(*self.locator.SUBMIT).click()
+        self.page.locator(self.locator.SUBMIT).click()
 
     def login(self, user):
         user = users.get_user(user)
-        print(user)
         if not user:
             return
-        # Ensure we're on the sign in page
-        if 'ap/signin' not in self.get_url():
-            self.driver.get('https://www.amazon.com/ap/signin')
-        # Accept cookies if banner appears
-        try:
-            btn = self.find_element(*self.locator.COOKIE_ACCEPT)
-            btn.click()
-        except Exception:
-            pass
-        self.enter_email(user["email"])
+        self.enter_username(user["username"])
         self.enter_password(user["password"])
         self.click_login_button()
 
     def login_with_valid_user(self, user):
         self.login(user)
-        return HomePage(self.driver)
+        return InventoryPage(self.page)
 
     def login_with_in_valid_user(self, user):
         self.login(user)
-        return self.find_element(*self.locator.ERROR_MESSAGE).text
+        return self.page.locator(self.locator.ERROR_MESSAGE).inner_text()
